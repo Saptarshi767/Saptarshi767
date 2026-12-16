@@ -1,0 +1,15 @@
+{
+  "name": "sm-profile-build",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Generates the SVG posters used in the Saptarshi767 profile README.",
+  "type": "module",
+  "scripts": {
+    "posters": "node posters.mjs",
+    "transmission": "node transmission.mjs",
+    "build": "node posters.mjs && node transmission.mjs"
+  },
+  "dependencies": {
+    "opentype.js": "2.0.2"
+  }
+}

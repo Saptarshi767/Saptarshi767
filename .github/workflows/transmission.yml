@@ -1,0 +1,49 @@
+# Redraws assets/transmission.svg (Plate 04) from the public contributions calendar once a day.
+name: transmission
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: transmission
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: build/package-lock.json
+
+      - name: Install
+        working-directory: build
+        run: npm ci
+
+      - name: Render
+        working-directory: build
+        env:
+          GH_USER: ${{ github.repository_owner }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node transmission.mjs
+
+      - name: Commit if the signal changed
+        run: |
+          if git diff --quiet -- assets/transmission.svg; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/transmission.svg
+          git commit -m "chore: refresh transmission log"
+          git push
