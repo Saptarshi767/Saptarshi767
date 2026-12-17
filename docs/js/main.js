@@ -170,6 +170,37 @@ addEventListener('resize', () => {
   resizeT = setTimeout(fitName, 150);
 });
 
+// ------------------------------------------------------------------ portrait (plate 01-B)
+const frame = $('.portrait-frame');
+if (frame) {
+  const readout = $('.pf-readout', frame);
+  const track = (e) => {
+    const r = frame.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    frame.style.setProperty('--mx', `${(x * 100).toFixed(2)}%`);
+    frame.style.setProperty('--my', `${(y * 100).toFixed(2)}%`);
+    readout.textContent = frame.getAttribute('aria-pressed') === 'true' ? 'INVERTED' : `X ${x.toFixed(2)} · Y ${y.toFixed(2)}`;
+  };
+  frame.addEventListener('pointermove', (e) => e.pointerType !== 'touch' && track(e));
+  frame.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'touch') return;
+    track(e);
+    if (reduced) return;
+    frame.classList.remove('glitch');
+    void frame.offsetWidth; // restart the one-shot animation
+    frame.classList.add('glitch');
+  });
+  frame.addEventListener('animationend', (e) => {
+    if (e.target.classList.contains('b')) frame.classList.remove('glitch');
+  });
+  frame.addEventListener('click', () => {
+    const on = frame.getAttribute('aria-pressed') !== 'true';
+    frame.setAttribute('aria-pressed', String(on));
+    readout.textContent = on ? 'INVERTED' : 'X 0.50 · Y 0.50';
+  });
+}
+
 // ------------------------------------------------------------------ toast
 const toastEl = $('[data-toast]');
 const toastQueue = [];

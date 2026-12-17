@@ -7,6 +7,8 @@
 
 <a href="https://saptarshi767.github.io/Saptarshi767/"><img src="assets/01-hero.svg" width="100%" alt="SAPTARSHI MAHAPATRA® — Vol. 001 / 2026. Not just another developer. A creative error. Engineering × design × AI."></a>
 
+<a href="https://saptarshi767.github.io/Saptarshi767/#portrait"><img src="assets/01b-portrait.svg" width="100%" alt="Plate 01, self-portrait: Saptarshi Mahapatra holding a phone, traced as cyan vector paths on black. A scan line passes over it and inverts the colours."></a>
+
 <sub><b>PLATE 01</b> — Self-portrait set in type. Click it to enter the full exhibition: four games, a terminal and a room that is not on this page.</sub>
 
 <img src="assets/02-hello.svg" width="100%" alt="Hello, internet. My brain runs on curiosity. Building things, breaking things, automating things, and occasionally making them look beautiful.">

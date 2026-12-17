@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Serif:ital@1&family=Silkscreen&family=Space+Mono:wght@400;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
 <!--
@@ -75,6 +75,34 @@
     </div>
 
     <a class="scroll-cue" href="#hello">Scroll to explore <span aria-hidden="true">↓</span></a>
+  </section>
+
+  <!-- 01-B ───────────────────────────── SELF-PORTRAIT -->
+  <section class="portrait theme-ink" id="portrait" aria-labelledby="portrait-title">
+    <div class="plate-bar"><span>Plate 01 — self-portrait</span><span class="hide-sm">Vector trace, one colour</span><span>SM-001-B</span></div>
+    <div class="portrait-grid">
+      <div class="portrait-copy">
+        <h2 class="portrait-title" id="portrait-title">Self-<br>portrait</h2>
+        <dl class="spec">
+          <div><dt>Subject</dt><dd>Saptarshi Mahapatra</dd></div>
+          <div><dt>Medium</dt><dd>Vector trace, one colour</dd></div>
+          <div><dt>Palette</dt><dd>#00E5FF on #050505</dd></div>
+          <div><dt>Status</dt><dd>A creative error</dd></div>
+        </dl>
+        <p class="portrait-hint">Hover to scan. Click, tap or press Enter to invert.</p>
+      </div>
+      <figure class="portrait-fig">
+        <button type="button" class="portrait-frame" aria-pressed="false" aria-label="Self-portrait of Saptarshi Mahapatra holding a phone, traced in cyan on black. Press to invert the colours.">
+          <svg class="pf pf-base" viewBox="0 0 1160 1188" aria-hidden="true" focusable="false"><use href="img/portrait.svg#face"/></svg>
+          <svg class="pf pf-slice a" viewBox="0 0 1160 1188" aria-hidden="true" focusable="false"><rect width="1160" height="1188"/><use href="img/portrait.svg#face"/></svg>
+          <svg class="pf pf-slice b" viewBox="0 0 1160 1188" aria-hidden="true" focusable="false"><rect width="1160" height="1188"/><use href="img/portrait.svg#face"/></svg>
+          <svg class="pf pf-lens" viewBox="0 0 1160 1188" aria-hidden="true" focusable="false"><rect width="1160" height="1188"/><use href="img/portrait.svg#face"/></svg>
+          <span class="pf-line" aria-hidden="true"></span>
+          <span class="pf-readout" aria-hidden="true">X 0.50 · Y 0.50</span>
+        </button>
+        <figcaption>Fig. 01 — subject, mid-selfie, traced in one colour</figcaption>
+      </figure>
+    </div>
   </section>
 
   <!-- 02 ─────────────────────────────── STATEMENT -->
@@ -186,6 +214,6 @@
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
 <noscript><p class="noscript">The exhibition runs on JavaScript. Without it you still get the posters, but the arcade and terminal stay closed.</p></noscript>
-<script type="module" src="js/main.js?v=1"></script>
+<script type="module" src="js/main.js?v=2"></script>
 </body>
 </html>

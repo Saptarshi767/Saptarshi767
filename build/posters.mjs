@@ -1,4 +1,5 @@
 // Builds every static poster in /assets. Run: npm run posters (from /build).
+import { readFile } from 'node:fs/promises';
 import { loadFonts, line, fit, block, measure, svg, save, C } from './lib/type.mjs';
 
 const W = 1200;
@@ -559,11 +560,120 @@ ${meta(f, { left: 'PLATE 08 — END OF TRANSMISSION', center: 'THANK YOU FOR VIS
   return svg({ w: W, h: H, title: 'End of transmission.', desc: 'There is more than what you see.', css, body });
 }
 
+// ---------------------------------------------------------------- 01-B portrait
+
+// Geometry from build/portrait.py (vtracer), coloured here.
+async function readTrace() {
+  const src = await readFile(new URL('./src/portrait-trace.svg', import.meta.url), 'utf8');
+  const [, w, h] = /viewBox="0 0 (\d+) (\d+)"/.exec(src);
+  const ds = [...src.matchAll(/\sd="([^"]+)"/g)].map((m) => m[1]);
+  return { w: Number(w), h: Number(h), d: ds.join(' '), count: ds.length };
+}
+
+function portrait(f, tr) {
+  const boxW = 600;
+  const boxH = Math.round((boxW * tr.h) / tr.w);
+  const bx = W - M - boxW;
+  const by = 118;
+  const s = boxW / tr.w;
+  const H = by + boxH + 74;
+
+  const colW = bx - M - 56;
+  const ts = fit(f.anton, 'PORTRAIT', colW);
+  const t1 = line(f.anton, 'SELF-', { x: M, top: by, size: ts });
+  const t2 = line(f.anton, 'PORTRAIT', { x: M, top: t1.y + 16, size: ts });
+
+  const spec = [
+    ['SUBJECT', 'SAPTARSHI MAHAPATRA'],
+    ['MEDIUM', `${tr.count} VECTOR PATHS`],
+    ['PALETTE', '#00E5FF ON #050505'],
+    ['STATUS', 'A CREATIVE ERROR'],
+  ];
+  const specTop = t2.y + 56;
+  let rules = '';
+  let labels = '';
+  let values = '';
+  spec.forEach(([k, v], i) => {
+    const y = specTop + i * 48;
+    rules += `<rect x="${M}" y="${y}" width="${colW}" height="1" fill="#3A3A3A"/>`;
+    labels += line(f.mono, k, { x: M, top: y + 18, size: 12, tracking: 80 }).d;
+    values += line(f.monoBold, v, { x: M + 118, top: y + 17, size: 15, tracking: 40 }).d;
+  });
+  rules += `<rect x="${M}" y="${specTop + spec.length * 48}" width="${colW}" height="1" fill="#3A3A3A"/>`;
+  const hint = line(f.monoBold, 'HOVER IT ON THE EXHIBITION SITE ↗', { x: M, top: by + boxH - 14, size: 14, tracking: 60 });
+  const fig = line(f.mono, 'FIG. 01 — SUBJECT, MID-SELFIE, TRACED IN ONE COLOUR', { x: W - M, top: by + boxH + 26, size: 12, tracking: 60, align: 'right' });
+
+  // Registration marks just outside the frame.
+  const mark = (x, y, dx, dy) => `M${x} ${y}h${dx * 18}v1h${-dx * 18}zM${x} ${y}v${dy * 18}h1v${-dy * 18}z`;
+  const o = 12;
+  const marks =
+    mark(bx - o, by - o, 1, 1) + mark(bx + boxW + o, by - o, -1, 1) + mark(bx - o, by + boxH + o, 1, -1) + mark(bx + boxW + o, by + boxH + o, -1, -1);
+
+  const band = 96;
+  const face = `<g transform="translate(${bx} ${by}) scale(${s.toFixed(5)})"><use href="#face"/></g>`;
+  const slices = [
+    [0.3, 0.07],
+    [0.63, 0.05],
+  ]
+    .map(([at, hh], i) => `<clipPath id="ps${i}"><rect x="${bx}" y="${(by + boxH * at).toFixed(1)}" width="${boxW}" height="${(boxH * hh).toFixed(1)}"/></clipPath>`)
+    .join('');
+
+  const css = `
+.gl{opacity:0;animation:gl 7s steps(1,end) infinite}
+.gl.b{animation-duration:9.4s;animation-delay:2.1s}
+@keyframes gl{0%{opacity:0;transform:translateX(0)}88%{opacity:1;transform:translateX(-22px)}90%{transform:translateX(14px)}92%{opacity:0;transform:translateX(0)}100%{opacity:0}}
+.blink{animation:blink 1.1s steps(1,end) infinite}
+@keyframes blink{50%{opacity:0}}
+`;
+  // The scan band starts above the frame, so the still frame (no animation) is the clean portrait.
+  const scan = `<animate attributeName="y" values="${by - band - 4};${by + boxH + 4}" dur="6s" repeatCount="indefinite"/>`;
+  const body = `
+<rect width="${W}" height="${H}" fill="${C.ink}"/>
+<defs>
+  <path id="face" d="${tr.d}"/>
+  <clipPath id="frame"><rect x="${bx}" y="${by}" width="${boxW}" height="${boxH}"/></clipPath>
+  <clipPath id="scan"><rect x="${bx}" y="${by - band - 4}" width="${boxW}" height="${band}">${scan}</rect></clipPath>
+  ${slices}
+</defs>
+${meta(f, { left: 'PLATE 01 — SELF-PORTRAIT', center: 'VECTOR TRACE, ONE COLOUR', right: 'SM-001-B' })}
+<path d="${t1.d}${t2.d}" fill="${C.cyan}"/>
+${rules}<path d="${labels}" fill="#8A8A8A"/><path d="${values}" fill="${C.white}"/>
+<path d="${hint.d}" fill="${C.cyan}"/>
+<g clip-path="url(#frame)" fill="${C.cyan}">${face}</g>
+<g clip-path="url(#ps0)"><g class="gl a"><rect x="${bx - 40}" y="${by}" width="${boxW + 80}" height="${boxH}" fill="${C.ink}"/><g fill="${C.white}">${face}</g></g></g>
+<g clip-path="url(#ps1)"><g class="gl b"><rect x="${bx - 40}" y="${by}" width="${boxW + 80}" height="${boxH}" fill="${C.cyan}"/><g fill="${C.ink}">${face}</g></g></g>
+<g clip-path="url(#scan)"><g clip-path="url(#frame)"><rect x="${bx}" y="${by}" width="${boxW}" height="${boxH}" fill="${C.cyan}"/><g fill="${C.ink}">${face}</g></g></g>
+<g clip-path="url(#frame)"><rect x="${bx}" y="${by - band - 6}" width="${boxW}" height="2" fill="${C.white}" opacity=".85"><animate attributeName="y" values="${by - 6};${by + boxH + band + 2}" dur="6s" repeatCount="indefinite"/></rect></g>
+<path d="${marks}" fill="${C.white}"/>
+<path d="${fig.d}" fill="#8A8A8A"/>
+`;
+  return svg({
+    w: W,
+    h: H,
+    title: 'Plate 01 — self-portrait',
+    desc: 'Saptarshi Mahapatra holding a phone, traced as cyan vector paths on black. A scan line passes over it and inverts the colours.',
+    css,
+    body,
+  });
+}
+
+// Same paths for the site, uncoloured so CSS can paint them (referenced with <use href="img/portrait.svg#face">).
+function portraitAsset(tr) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${tr.w} ${tr.h}">
+<title>Self-portrait of Saptarshi Mahapatra</title>
+<path id="face" d="${tr.d}"/>
+</svg>
+`;
+}
+
 // ---------------------------------------------------------------- run
 
 const f = await loadFonts();
+const tr = await readTrace();
 const out = [];
 out.push(await save('assets/01-hero.svg', hero(f)));
+out.push(await save('assets/01b-portrait.svg', portrait(f, tr)));
+out.push(await save('docs/img/portrait.svg', portraitAsset(tr)));
 out.push(await save('assets/02-hello.svg', hello(f)));
 out.push(await save('assets/03-index.svg', tools(f)));
 out.push(await save('assets/05-arcade.svg', arcade(f)));
